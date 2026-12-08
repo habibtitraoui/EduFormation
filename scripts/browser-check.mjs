@@ -189,7 +189,6 @@ try {
     if (request.url().includes("NotoSansArabicVariable")) fontRequests.push(request.url());
   });
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  assert.equal(await page.locator("#contact-form").count(), 1, "The contact form is present without an endpoint");
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("href")), "#main", "Skip link must be first");
   await page.keyboard.press("Enter");
@@ -199,7 +198,7 @@ try {
   await menu.click();
   assert.equal(await menu.getAttribute("aria-expanded"), "true");
   await page.keyboard.press("Shift+Tab");
-  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("href")), "#contact-form", "Menu should trap reverse Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("href")), "/contact#contact-form", "Menu should trap reverse Tab");
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-expanded")), "true", "Menu should trap forward Tab");
 
@@ -232,9 +231,10 @@ try {
   await menu.click();
   await panel.locator('button[aria-controls]').click();
   // Dismissing the inline list must not move the link before the click lands.
-  await panel.locator('a[href="#contact-form"]').click({ delay: 80 });
+  await panel.locator('a[href="/contact#contact-form"]').click({ delay: 80 });
+  await expect(page).toHaveURL(/\/contact#contact-form$/);
+  await expect(page.locator("#contact-form form")).toBeVisible();
   await expect(menu).toHaveAttribute("aria-expanded", "false");
-  assert.equal(await page.evaluate(() => document.activeElement?.id), "contact-form", "Navigation focuses the destination");
   await context.close();
 
   const themeContext = await contextFor("en", "system", 1280);
@@ -254,6 +254,7 @@ try {
   assert.equal(await darkToggle.getAttribute("aria-pressed"), "true");
   await themePage.reload({ waitUntil: "networkidle" });
   assert.equal(await themePage.evaluate(() => document.documentElement.classList.contains("dark")), true, "Theme persists after reload");
+  await themePage.goto(new URL("/faq", baseUrl).toString(), { waitUntil: "networkidle" });
   const details = themePage.locator("#faq details");
   assert.equal(await details.nth(0).evaluate((el) => el.open), true);
   await details.nth(1).locator("summary").click();
@@ -273,15 +274,17 @@ try {
   assert.equal(await freshPage.locator("html").getAttribute("lang"), "ar", "Arabic is the default locale");
   assert.equal(await freshPage.evaluate(() => document.documentElement.classList.contains("dark")), false, "The new visual style defaults to light");
   const hero = freshPage.locator("#hero");
-  await hero.locator('a[href="#features"]').click();
-  assert.equal(new URL(freshPage.url()).hash, "#features");
-  await hero.locator('a[href="#contact-form"]').click();
-  assert.equal(new URL(freshPage.url()).hash, "#contact-form");
-  assert.equal(await freshPage.locator("#contact-form form").isVisible(), true, "The demo CTA leads to the real contact form");
+  await hero.locator('a[href="/features"]').click();
+  await expect(freshPage).toHaveURL(/\/features$/);
+  await expect(freshPage.locator("#certificates")).toBeVisible();
+  await freshPage.goto(baseUrl, { waitUntil: "networkidle" });
+  await freshPage.locator('#hero a[href="/contact#contact-form"]').click();
+  await expect(freshPage).toHaveURL(/\/contact#contact-form$/);
+  await expect(freshPage.locator("#contact-form form")).toBeVisible();
   const freshFooter = freshPage.locator("footer");
   await freshFooter.getByRole("button", { name: "اللغة: العربية" }).click();
   await freshFooter.getByRole("button", { name: "English" }).click();
-  await hero.getByRole("link", { name: "Request a demo" }).waitFor({ state: "visible" });
+  await expect(freshPage.locator("html")).toHaveAttribute("lang", "en");
   for (const [name, href] of [
     ["Facebook", "https://www.facebook.com/share/1CxjnGsWPZ/?mibextid=wwXIfr"],
     ["Instagram", "https://www.instagram.com/h2d.dev?dmpr=MTB2MmN3bXEwOHA5NQ%3D%3D&utm_source=qr"],
@@ -293,8 +296,9 @@ try {
   }
   const footerPicker = freshFooter.getByRole("button", { name: "Language: English" });
   await footerPicker.click();
-  await freshFooter.locator('a[href="#how"]').click({ delay: 80 });
-  assert.equal(new URL(freshPage.url()).hash, "#how", "Outside click still activates the footer link");
+  await freshFooter.locator('a[href="/how-it-works"]').click({ delay: 80 });
+  await expect(freshPage).toHaveURL(/\/how-it-works$/);
+  await expect(freshPage.locator("main h1")).toContainText("How it works");
   await expect(footerPicker).toHaveAttribute("aria-expanded", "false");
   await freshContext.close();
 
@@ -329,10 +333,14 @@ try {
   assert.equal(await noJsPage.locator("html").getAttribute("dir"), "rtl");
   assert.equal(await noJsPage.locator("main h1").count(), 1);
   assert.match(await noJsPage.locator("main").innerText(), /نسخة مخصصة من EduFormation/);
-  assert.equal(await noJsPage.locator("main section").count(), 11, "The static build should remain readable without JavaScript");
+  assert.equal(await noJsPage.locator("main section").count(), 2, "The overview remains short without JavaScript");
   assert.equal(await noJsPage.locator(".js-only:visible").count(), 0, "Inert JavaScript controls are hidden without JavaScript");
-  const contactLink = noJsPage.locator('#contact-form a[href="#footer-contact"]');
-  assert.equal(await contactLink.isVisible(), true, "The demo section still offers contact options without JavaScript");
+  await noJsPage.goto(new URL("/features/", baseUrl).toString(), { waitUntil: "load" });
+  assert.equal(await noJsPage.locator("#certificates").isVisible(), true, "Feature pages have useful static content");
+  await noJsPage.goto(new URL("/contact/", baseUrl).toString(), { waitUntil: "load" });
+  assert.equal(await noJsPage.locator("#contact-form").count(), 1, "The contact route is also rendered without JavaScript");
+  const contactLink = noJsPage.locator('#contact a[href="#footer-contact"]');
+  assert.equal(await contactLink.isVisible(), true, "The contact page offers footer contacts without JavaScript");
   await contactLink.click();
   assert.equal(new URL(noJsPage.url()).hash, "#footer-contact");
   assert.equal(await noJsPage.locator('#footer-contact a[href^="https:"]:visible').count(), 3);

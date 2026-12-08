@@ -1,9 +1,10 @@
-import { Award, BookOpen, CalendarDays, CirclePlay } from "lucide-react";
+import { Award, ArrowUpRight, BookOpen, CalendarDays, CirclePlay } from "lucide-react";
 
 import { ButtonLink, Eyebrow, SectionShell } from "../components/ui";
 import { LOCALES } from "../content/types";
 import { formatNumber } from "../lib/format";
 import { useLocale } from "../lib/locale";
+import { PAGE_PATHS } from "../lib/routes";
 
 export function Hero() {
   const { t, locale } = useLocale();
@@ -39,11 +40,14 @@ export function Hero() {
           ))}
         </ul>
         <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
-          <ButtonLink href="#contact-form" size="lg">
+          <ButtonLink href={`${PAGE_PATHS.contact}#contact-form`} size="lg">
             <CalendarDays className="size-4 shrink-0" aria-hidden="true" />{hero.ctaPrimary}
           </ButtonLink>
-          <ButtonLink href="#features" variant="secondary" size="lg">
+          <ButtonLink href={PAGE_PATHS.features} variant="secondary" size="lg">
             <CirclePlay className="size-4 shrink-0" aria-hidden="true" />{hero.ctaExplore}
+          </ButtonLink>
+          <ButtonLink href={PAGE_PATHS.pricing} variant="ghost" size="lg">
+            {hero.ctaPlans}<ArrowUpRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
           </ButtonLink>
         </div>
       </div>

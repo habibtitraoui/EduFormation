@@ -1,4 +1,4 @@
-import type { Copy } from "./types";
+import type { Copy } from "./types.ts";
 
 /**
  * Arabic (Modern Standard). Written in Arabic script, formal and plain, in the
@@ -21,6 +21,7 @@ export const ar = {
     live: "الجلسات المباشرة",
     admin: "الإدارة",
     faq: "الأسئلة الشائعة",
+    pricing: "الأسعار",
     contact: "تواصل مع H2D.dev",
     menu: "افتح قائمة التنقّل",
     close: "أغلق قائمة التنقّل",
@@ -35,6 +36,7 @@ export const ar = {
     body: "نصمّم لأكاديميتك أو شركتك نسخة مخصصة من EduFormation بهويتك، تجمع الدورات والجلسات المباشرة ومتابعة المتدربين والشهادات.",
     ctaPrimary: "اطلب عرضًا توضيحيًا",
     ctaExplore: "استكشف المنصة",
+    ctaPlans: "استعرض الخطط والأسعار",
     meta: "اكتشف كيف يمكن تخصيص EduFormation لمؤسستك.",
     facts: {
       languages: "لغات متاحة",
@@ -205,6 +207,49 @@ export const ar = {
     step2Body: "أنشئ الحسابات وحدّد ما يمكن لكل متدرّب فتحه.",
     step3Title: "شاهد الاكتمال",
     step3Body: "يتراكم التقدّم لكل متدرّب؛ وتُصدر الشهادة عند انتهاء الدورة.",
+  },
+
+  notFound: {
+    title: "الصفحة غير موجودة",
+    body: "الصفحة التي طلبتها غير موجودة أو ربما نُقلت.",
+    returnHome: "العودة إلى النظرة العامة",
+  },
+
+  pricing: {
+    title: "خطط تناسب مؤسستك",
+    body: "ابدأ بخيار واضح، ثم اختر مستوى التخصيص المناسب لاحتياجاتك التدريبية.",
+    basic: "أساسية",
+    basicDescription: "بداية مناسبة لمنصة تدريب خاصة بمؤسستك.",
+    basicFeatures: [
+      "منصة بهوية مؤسستك",
+      "كتالوج للدورات والدروس",
+      "متابعة تقدّم المتدرّبين",
+      "شهادات إتمام الدورات",
+    ],
+    full: "كاملة",
+    fullDescription: "إعداد متكامل للمنصة وفق احتياجات مؤسستك.",
+    fullFeatures: [
+      "منصة بهوية مؤسستك",
+      "كتالوج للدورات والدروس",
+      "متابعة تقدّم المتدرّبين",
+      "شهادات إتمام الدورات",
+      "جلسات مباشرة في المتصفح",
+      "إدارة الحسابات وصلاحيات المتدرّبين",
+      "وسائل حماية الفيديو في المتصفح",
+    ],
+    custom: "مخصصة",
+    customDescription: "خطة تُحدد وفق متطلباتك الخاصة.",
+    customFeatures: ["ميزات تُحدد وفق احتياجاتك", "نطاق وعرض سعر مخصصان"],
+    startingAt: "تبدأ من",
+    priceCurrency: "DA",
+    customPrice: "عرض سعر مخصص",
+    currencyLabel: "اختر العملة",
+    currencyDzd: "DZD",
+    currencyEur: "EUR",
+    currencyUsd: "USD",
+    customQuoteCurrency: "عرض السعر بـ {currency}",
+    approximateRatesNote: "المبالغ باليورو والدولار تحويلات تقريبية؛ وقد يختلف السعر النهائي حسب سعر الصرف.",
+    choosePlan: "ناقش هذه الخطة",
   },
 
   faq: {

@@ -1,4 +1,4 @@
-import type { Copy } from "./types";
+import type { Copy } from "./types.ts";
 
 /**
  * French. Same register as the English master: plain verbs, sentence case, no
@@ -19,6 +19,7 @@ export const fr = {
     live: "Sessions en direct",
     admin: "Administration",
     faq: "FAQ",
+    pricing: "Tarifs",
     contact: "Contacter H2D.dev",
     menu: "Ouvrir le menu de navigation",
     close: "Fermer le menu de navigation",
@@ -33,6 +34,7 @@ export const fr = {
     body: "Nous créons pour chaque académie ou entreprise sa propre plateforme EduFormation personnalisée, adaptée à sa marque et à ses besoins : cours, sessions en direct, suivi des apprenants et certificats.",
     ctaPrimary: "Demander une démonstration",
     ctaExplore: "Explorer la plateforme",
+    ctaPlans: "Voir les formules",
     meta: "Découvrez EduFormation adapté à votre organisation.",
     facts: {
       languages: "Langues disponibles",
@@ -208,6 +210,49 @@ export const fr = {
     step2Body: "Créez des comptes et choisissez ce que chaque apprenant peut ouvrir.",
     step3Title: "Suivez l'achèvement",
     step3Body: "La progression s'accumule par apprenant ; le certificat est délivré lorsque le cours est terminé.",
+  },
+
+  notFound: {
+    title: "Page introuvable",
+    body: "La page demandée n'existe pas ou a peut-être été déplacée.",
+    returnHome: "Retour à l’aperçu",
+  },
+
+  pricing: {
+    title: "Des formules adaptées à votre organisation",
+    body: "Commencez par une base claire, puis choisissez le niveau de personnalisation adapté à vos besoins de formation.",
+    basic: "Essentiel",
+    basicDescription: "Un point de départ ciblé pour votre plateforme de formation.",
+    basicFeatures: [
+      "Plateforme à l'image de votre organisation",
+      "Catalogue de cours et de leçons",
+      "Suivi de la progression des apprenants",
+      "Certificats de fin de cours",
+    ],
+    full: "Complet",
+    fullDescription: "Une plateforme complète adaptée à votre organisation.",
+    fullFeatures: [
+      "Plateforme à l'image de votre organisation",
+      "Catalogue de cours et de leçons",
+      "Suivi de la progression des apprenants",
+      "Certificats de fin de cours",
+      "Sessions en direct dans le navigateur",
+      "Administration et contrôle des accès des apprenants",
+      "Protections vidéo dans le navigateur",
+    ],
+    custom: "Sur mesure",
+    customDescription: "Une formule définie selon vos besoins spécifiques.",
+    customFeatures: ["Fonctionnalités adaptées à vos besoins", "Périmètre et devis personnalisés"],
+    startingAt: "À partir de",
+    priceCurrency: "DA",
+    customPrice: "Devis personnalisé",
+    currencyLabel: "Choisir une devise",
+    currencyDzd: "DZD",
+    currencyEur: "EUR",
+    currencyUsd: "USD",
+    customQuoteCurrency: "Devis en {currency}",
+    approximateRatesNote: "Les montants en EUR et USD sont des conversions approximatives ; le devis final peut varier selon le taux de change.",
+    choosePlan: "Parler de cette formule",
   },
 
   faq: {

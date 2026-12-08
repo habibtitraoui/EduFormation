@@ -5,6 +5,7 @@ import { cn } from "../lib/cn";
 import { useDisclosure } from "../lib/disclosure";
 import { useLocale } from "../lib/locale";
 import { sectionNav } from "../lib/navigation";
+import { routeForPath, PAGE_PATHS, type PageRoute } from "../lib/routes";
 
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
@@ -15,7 +16,7 @@ import { ButtonLink } from "./ui";
  * returns focus to the trigger. The only animation is a 150ms opacity fade
  * between the two icons.
  */
-export function MobileMenu({ className }: { className?: string | undefined }) {
+export function MobileMenu({ currentPage, className }: { currentPage: PageRoute; className?: string | undefined }) {
   const { t } = useLocale();
   const { isOpen, toggle, hide, containerRef, triggerRef } = useDisclosure({ trapFocus: true, focusOnOpen: true });
   const panelId = useId();
@@ -23,8 +24,8 @@ export function MobileMenu({ className }: { className?: string | undefined }) {
   /** Focus the section itself so keyboard context survives the closed panel. */
   function onNavigate(event: MouseEvent<HTMLAnchorElement>) {
     hide(false);
-    const target = document.getElementById(event.currentTarget.hash.slice(1));
-    target?.focus({ preventScroll: true });
+    const targetId = event.currentTarget.hash.slice(1);
+    if (targetId) document.getElementById(targetId)?.focus({ preventScroll: true });
   }
 
   return (
@@ -63,17 +64,21 @@ export function MobileMenu({ className }: { className?: string | undefined }) {
         >
           <nav aria-label={t.nav.sectionLabel}>
             <ul className="flex flex-col">
-              {sectionNav(t).map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    onClick={onNavigate}
-                    className="block rounded-control px-3 py-2 text-body-sm text-muted transition-colors duration-150 hover:bg-inset hover:text-fg"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+              {sectionNav(t).map((item) => {
+                const isActive = currentPage === routeForPath(item.href);
+                return (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`block rounded-control px-3 py-2 text-body-sm transition-colors duration-150 hover:bg-inset hover:text-fg ${isActive ? "bg-accent-soft font-medium text-accent" : "text-muted"}`}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
@@ -83,7 +88,7 @@ export function MobileMenu({ className }: { className?: string | undefined }) {
           </div>
 
           <div className="mt-3 flex flex-col gap-2">
-            <ButtonLink href="#contact-form" size="sm" onClick={onNavigate}>
+            <ButtonLink href={`${PAGE_PATHS.contact}#contact-form`} size="sm" onClick={onNavigate}>
               {t.nav.contact}
             </ButtonLink>
           </div>

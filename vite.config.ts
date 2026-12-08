@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
-import { readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 import process from "node:process";
 import { gzipSync } from "node:zlib";
 
@@ -8,6 +8,10 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { createElement, StrictMode, type ComponentType } from "react";
 import { renderToString } from "react-dom/server";
+import { ar } from "./src/content/ar.ts";
+import { en } from "./src/content/en.ts";
+import { fr } from "./src/content/fr.ts";
+import { PAGE_PATHS } from "./src/lib/routes.ts";
 import { createServer, defineConfig, loadEnv, type Plugin, type ResolvedConfig } from "vite";
 
 /**
@@ -60,14 +64,10 @@ function environment(mode: string, isBuild: boolean): Record<string, string> {
 function siteMetadata(siteUrl: string): Plugin {
   const robots = `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
 
+  const sitemapUrls = Object.values(PAGE_PATHS).map((path) => `  <url><loc>${siteUrl}${path}</loc><changefreq>monthly</changefreq></url>`).join("\n");
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset
-  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
->
-  <url>
-    <loc>${siteUrl}/</loc>
-    <changefreq>monthly</changefreq>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls}
 </urlset>
 `;
 
@@ -105,12 +105,11 @@ function siteMetadata(siteUrl: string): Plugin {
 }
 
 /**
- * Pre-render this one route in all supported languages. Arabic is the
+ * Pre-render every public route in all supported languages. Arabic is the
  * crawler/no-JS default; the head's locale script selects an inert localized
  * template before paint. React hydrates that same markup when its bundle loads.
- * This keeps the content visible while JavaScript is still in transit.
  */
-function prerenderSinglePage(): Plugin {
+function prerenderRoutes(siteUrl: string): Plugin {
   let config: ResolvedConfig;
   return {
     name: "eduformation-prerender",
@@ -128,38 +127,94 @@ function prerenderSinglePage(): Plugin {
       });
       try {
         const loaded: unknown = await server.ssrLoadModule("/src/App.tsx");
-        const { default: App } = loaded as { default: ComponentType<{ initialLocale: "en" | "fr" | "ar" }> };
-        const render = (initialLocale: "en" | "fr" | "ar") =>
-          renderToString(createElement(StrictMode, null, createElement(App, { initialLocale })));
-        const [english, french, arabic] = [render("en"), render("fr"), render("ar")];
-        // Activate a saved locale as soon as its template has arrived, without
-        // waiting for the other locale or the hydration bundle.
-        const localized = [["en", english], ["fr", french]].map(([lang, markup]) => `
-    <template id="prerender-${lang}">${markup}</template>
+        const { default: App } = loaded as {
+          default: ComponentType<{ initialLocale?: "en" | "fr" | "ar"; initialPath?: string }>;
+        };
+        const locales = ["en", "fr", "ar"] as const;
+        const copyByLocale = { en, fr, ar };
+        const routes = Object.entries(PAGE_PATHS) as [keyof typeof PAGE_PATHS, string][];
+        const baseHtml = await readFile(resolve(config.root, config.build.outDir, "index.html"), "utf8");
+        const fallback = /<div id="root">[\s\S]*?<\/div>/;
+        const entry = /\n\s*<script type="module"[^>]+src="[^"]+"[^>]*><\/script>/;
+        const buildYear = new Date().getFullYear();
+
+        for (const [routeName, routePath] of routes) {
+          const render = (initialLocale: (typeof locales)[number]) =>
+            renderToString(createElement(StrictMode, null, createElement(App, { initialLocale, initialPath: routePath })));
+          const rendered = Object.fromEntries(await Promise.all(locales.map(async (locale) => [locale, render(locale)])));
+          const arabic = rendered.ar;
+          const pageMetadata = (locale: (typeof locales)[number]) => {
+            const copy = copyByLocale[locale];
+            const labels = {
+              overview: copy.meta.title,
+              features: copy.nav.product,
+              how: copy.how.title,
+              pricing: copy.nav.pricing,
+              faq: copy.nav.faq,
+              contact: copy.footer.contact,
+            };
+            return {
+              title: routeName === "overview" ? copy.meta.title : `${labels[routeName]} | EduFormation | H2D.dev`,
+              description: copy.meta.description,
+            };
+          };
+          const localized = (["en", "fr"] as const).map((locale) => {
+            const metadata = pageMetadata(locale);
+            return `
+    <template id="prerender-${routeName}-${locale}">${rendered[locale]}</template>
     <script>
       (function () {
         var html = document.documentElement;
-        if (html.lang !== "${lang}") return;
+        if (html.lang !== "${locale}") return;
         var root = document.getElementById("root");
-        var template = document.getElementById("prerender-${lang}");
+        var template = document.getElementById("prerender-${routeName}-${locale}");
         if (root && template && template.content) root.replaceChildren(template.content.cloneNode(true));
+        document.title = ${JSON.stringify(metadata.title)};
+        var description = document.querySelector('meta[name="description"]');
+        if (description) description.setAttribute("content", ${JSON.stringify(metadata.description)});
+        var ogTitle = document.querySelector('meta[property="og:title"]');
+        if (ogTitle) ogTitle.setAttribute("content", ${JSON.stringify(metadata.title)});
+        var twitterTitle = document.querySelector('meta[name="twitter:title"]');
+        if (twitterTitle) twitterTitle.setAttribute("content", ${JSON.stringify(metadata.title)});
+        var ogDescription = document.querySelector('meta[property="og:description"]');
+        if (ogDescription) ogDescription.setAttribute("content", ${JSON.stringify(metadata.description)});
+        var twitterDescription = document.querySelector('meta[name="twitter:description"]');
+        if (twitterDescription) twitterDescription.setAttribute("content", ${JSON.stringify(metadata.description)});
+        var canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.setAttribute("href", ${JSON.stringify(`${siteUrl}${routePath}`)});
+        var ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl) ogUrl.setAttribute("content", ${JSON.stringify(`${siteUrl}${routePath}`)});
         html.dataset.localeReady = "true";
       })();
-    </script>`).join("");
-        const root = `<div id="root" data-prerendered="true" data-build-year="${new Date().getFullYear()}">${arabic}</div>${localized}`;
-        const htmlPath = resolve(config.root, config.build.outDir, "index.html");
-        const html = await readFile(htmlPath, "utf8");
-        const fallback = /<div id="root">[\s\S]*?<\/div>/;
-        if (!fallback.test(html)) throw new Error("Could not find the static root to pre-render.");
-        let output = html.replace(fallback, () => root);
-        // The static page can render without React. Let its HTML and CSS load
-        // first rather than competing with the hydration bundle on slow links.
-        const entry = /\n\s*<script type="module"[^>]+src="[^"]+"[^>]*><\/script>/.exec(output)?.[0];
-        if (entry) output = output.replace(entry, "").replace("</body>", `${entry}\n  </body>`);
-        await writeFile(htmlPath, output);
-        const raw = (Buffer.byteLength(output) / 1000).toFixed(2);
-        const gzip = (gzipSync(output).length / 1000).toFixed(2);
-        config.logger.info(`Pre-rendered index.html: ${raw} kB | gzip: ${gzip} kB`);
+    </script>`;
+          }).join("");
+          const staticRoot = `<div id="root" data-prerendered="true" data-route="${routeName}" data-build-year="${buildYear}">${arabic}</div>${localized}`;
+          if (!fallback.test(baseHtml)) throw new Error("Could not find the static root to pre-render.");
+          let output = baseHtml.replace(fallback, () => staticRoot);
+          const arabicMetadata = pageMetadata("ar");
+          const canonicalUrl = `${siteUrl}${routePath}`;
+          output = output
+            .replace(/<title>[\s\S]*?<\/title>/, `<title>${arabicMetadata.title}</title>`)
+            .replace(/(<meta name="description" content=")[^"]*("\s*\/>)/, `$1${arabicMetadata.description}$2`)
+            .replace(/(<link rel="canonical" href=")[^"]*("\s*\/>)/, `$1${canonicalUrl}$2`)
+            .replace(/(<meta property="og:url" content=")[^"]*("\s*\/>)/, `$1${canonicalUrl}$2`)
+            .replace(/(<meta property="og:title" content=")[^"]*("\s*\/>)/, `$1${arabicMetadata.title}$2`)
+            .replace(/(<meta name="twitter:title" content=")[^"]*("\s*\/>)/, `$1${arabicMetadata.title}$2`)
+            .replace(/(<meta property="og:description" content=")[^"]*("\s*\/>)/, `$1${arabicMetadata.description}$2`)
+            .replace(/(<meta name="twitter:description" content=")[^"]*("\s*\/>)/, `$1${arabicMetadata.description}$2`);
+          // Let static HTML and CSS paint before the hydration bundle on slow links.
+          const entryTag = entry.exec(output)?.[0];
+          if (entryTag) output = output.replace(entryTag, "").replace("</body>", `${entryTag}\n  </body>`);
+
+          const outputPath = routeName === "overview"
+            ? resolve(config.root, config.build.outDir, "index.html")
+            : resolve(config.root, config.build.outDir, routePath.slice(1), "index.html");
+          await mkdir(dirname(outputPath), { recursive: true });
+          await writeFile(outputPath, output);
+          const raw = (Buffer.byteLength(output) / 1000).toFixed(2);
+          const gzip = (gzipSync(output).length / 1000).toFixed(2);
+          config.logger.info(`Pre-rendered ${routePath}: ${raw} kB | gzip: ${gzip} kB`);
+        }
       } finally {
         await server.close();
       }
@@ -183,7 +238,7 @@ export default defineConfig(({ mode, command }) => {
   };
 
   return {
-    plugins: [react(), tailwindcss(), siteMetadata(siteUrl), prerenderSinglePage()],
+    plugins: [react(), tailwindcss(), siteMetadata(siteUrl), prerenderRoutes(siteUrl)],
     server: { ...served, port: 5173 },
     preview: { ...served, port: 4173 },
     build: { target: "es2022", cssCodeSplit: false },
