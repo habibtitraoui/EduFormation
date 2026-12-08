@@ -6,6 +6,7 @@ import { chromium } from "@playwright/test";
 // Run against a build with VITE_CONTACT_ENDPOINT=/test-demo and
 // VITE_CONTACT_EMAIL=contact@training.example. Requests are intercepted locally.
 const baseUrl = process.env.BASE_URL || "http://127.0.0.1:4174";
+const contactUrl = new URL("/contact/", baseUrl).toString();
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true });
 
 try {
@@ -23,7 +24,7 @@ try {
     if (message.type() === "error" && !message.text().includes("status of 503")) errors.push(message.text());
   });
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await page.goto(contactUrl, { waitUntil: "networkidle" });
   const form = page.locator("#contact-form form");
   const submit = form.locator('button[type="submit"]');
   await submit.click();

@@ -5,6 +5,7 @@ import { chromium } from "@playwright/test";
 // Run against a build with an empty VITE_CONTACT_ENDPOINT and a configured
 // VITE_CONTACT_EMAIL. The form opens a prefilled message in the visitor's app.
 const baseUrl = process.env.BASE_URL || "http://127.0.0.1:4175";
+const contactUrl = new URL("/contact/", baseUrl).toString();
 const contactEmail = process.env.VITE_CONTACT_EMAIL || "titraoui.habibe@gmail.com";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true });
 
@@ -17,7 +18,7 @@ try {
   });
   page.on("pageerror", (error) => errors.push(error.message));
 
-  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await page.goto(contactUrl, { waitUntil: "networkidle" });
   assert.equal(await page.locator("html").getAttribute("lang"), "ar");
   assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
   assert.equal(await page.locator("#contact-form form").count(), 1, "The contact form exists without a POST endpoint");
