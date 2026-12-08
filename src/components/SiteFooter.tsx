@@ -1,6 +1,7 @@
 import { useId, useSyncExternalStore } from "react";
 
 import { fillTemplate, formatYear } from "../lib/format";
+import { PAGE_PATHS } from "../lib/routes";
 import { useLocale } from "../lib/locale";
 
 import { FooterSocialLinks } from "./FooterSocialLinks";
@@ -36,17 +37,17 @@ export function SiteFooter() {
   const ids = useId();
   const year = useSyncExternalStore(subscribeYear, currentYear, buildYear);
   const productLinks = [
-    { label: t.footer.courses, href: "#features" },
-    { label: t.nav.structure, href: "#structure" },
-    { label: t.nav.live, href: "#live" },
-    { label: t.nav.certificates, href: "#certificates" },
-    { label: t.nav.admin, href: "#admin" },
+    { label: t.footer.courses, href: `${PAGE_PATHS.features}#features` },
+    { label: t.nav.structure, href: `${PAGE_PATHS.features}#structure` },
+    { label: t.nav.live, href: `${PAGE_PATHS.features}#live` },
+    { label: t.nav.certificates, href: `${PAGE_PATHS.features}#certificates` },
+    { label: t.nav.admin, href: `${PAGE_PATHS.features}#admin` },
   ];
 
   const resourceLinks = [
-    { label: t.how.title, href: "#how" },
-    { label: t.footer.security, href: "#protection" },
-    { label: t.nav.faq, href: "#faq" },
+    { label: t.how.title, href: PAGE_PATHS.how },
+    { label: t.footer.security, href: `${PAGE_PATHS.features}#protection` },
+    { label: t.nav.faq, href: PAGE_PATHS.faq },
   ];
 
   return (
@@ -54,7 +55,7 @@ export function SiteFooter() {
       <div className="mx-auto w-full max-w-page px-5 py-11 md:px-10 md:py-14 xl:px-8">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="flex flex-col gap-4">
-            <a href="#hero" className="w-fit rounded-control"><Wordmark /></a>
+            <a href={PAGE_PATHS.overview} className="w-fit rounded-control"><Wordmark /></a>
             <p className="max-w-prose text-body-sm text-muted">{t.footer.tagline}</p>
             <div className="flex flex-wrap items-start gap-2">
               <LocaleSwitcher placement="footer" className="max-w-40 flex-1 basis-32" />
@@ -96,7 +97,7 @@ export function SiteFooter() {
             <p id={`${ids}-contact`} className="text-label text-fg">
               {t.footer.contact}
             </p>
-            <a href="#contact-form" className={`mt-3 inline-block ${linkClass}`}>
+            <a href={`${PAGE_PATHS.contact}#contact-form`} className={`mt-3 inline-block ${linkClass}`}>
               {t.hero.ctaPrimary}
             </a>
             <FooterSocialLinks />

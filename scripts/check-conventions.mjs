@@ -69,16 +69,20 @@ try {
   if (scripts.reduce((sum, data) => sum + gzipSync(data).length, 0) > 130_000) {
     violations.push("dist/assets: initial JavaScript exceeds 130 KB gzipped.");
   }
-  // Bound the worst-case transferred size, including all three fonts and the OG
-  // asset even though an ordinary visit will not request the latter. Text files
-  // are gzip-compressed on Vercel; WOFF2 and PNG are already compressed.
+  // Bound a first page load across shared assets and the largest page document.
+  // Route HTML is pre-rendered per page and locale, but visitors fetch only one
+  // document on entry; text files are gzip-compressed while WOFF2/PNG are not.
   const outputFiles = await filesIn("dist");
-  const sizes = await Promise.all(outputFiles.map(async (path) => {
+  const documentSizes = [];
+  const sharedSizes = [];
+  for (const path of outputFiles) {
     const data = await readFile(path);
-    return /\.(?:html|css|js|svg|xml|txt)$/.test(path) ? gzipSync(data).length : data.length;
-  }));
-  const total = sizes.reduce((sum, size) => sum + size, 0);
-  if (total > 700_000) violations.push(`dist: compressed output exceeds 700 KB (${total} bytes).`);
+    const size = /\.(?:html|css|js|svg|xml|txt)$/.test(path) ? gzipSync(data).length : data.length;
+    if (path.endsWith(".html")) documentSizes.push(size);
+    else sharedSizes.push(size);
+  }
+  const total = sharedSizes.reduce((sum, size) => sum + size, 0) + Math.max(0, ...documentSizes);
+  if (total > 700_000) violations.push(`dist: initial route exceeds 700 KB compressed (${total} bytes).`);
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }

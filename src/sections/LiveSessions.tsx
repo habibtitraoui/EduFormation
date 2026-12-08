@@ -3,6 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { FeatureSpotlight } from "../components/FeatureSpotlight";
 import { SessionFigure } from "../components/figures/SessionFigure";
 import { useLocale } from "../lib/locale";
+import { PAGE_PATHS } from "../lib/routes";
 
 export function LiveSessions() {
   const { t } = useLocale();
@@ -18,7 +19,7 @@ export function LiveSessions() {
           </li>
         ))}
       </ul>
-      <a href="#contact-form" className="mt-6 inline-flex items-center gap-2 rounded-control text-body-sm font-semibold text-accent hover:underline">
+      <a href={`${PAGE_PATHS.contact}#contact-form`} className="mt-6 inline-flex items-center gap-2 rounded-control text-body-sm font-semibold text-accent hover:underline">
         {live.openCta}<ArrowRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
       </a>
     </FeatureSpotlight>

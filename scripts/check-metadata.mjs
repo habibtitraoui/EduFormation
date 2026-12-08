@@ -27,8 +27,14 @@ assert.match(html, /rel="preload" href="\/assets\/InterVariable-[^"]+\.woff2" as
 assert(!/open the platform|openPlatform/i.test(html));
 assert.match(robots, /User-agent: \*\s+Allow: \//);
 assert(robots.includes(`Sitemap: ${site}/sitemap.xml`));
-assert.equal((sitemap.match(/<loc>/g) || []).length, 1);
-assert(sitemap.includes(`<loc>${site}/</loc>`));
+assert.equal((sitemap.match(/<loc>/g) || []).length, 6);
+for (const [path, route] of [["/", "overview"], ["/features", "features"], ["/how-it-works", "how"], ["/pricing", "pricing"], ["/faq", "faq"], ["/contact", "contact"]]) {
+  assert(sitemap.includes(`<loc>${site}${path}</loc>`), `Sitemap is missing ${path}`);
+  const page = path === "/" ? html : await readFile(join(dir, path.slice(1), "index.html"), "utf8");
+  assert(page.includes(`data-route="${route}"`), `Static page is missing its route marker: ${path}`);
+  assert(page.includes(`rel="canonical" href="${site}${path}"`), `Canonical URL is wrong for ${path}`);
+  assert(page.includes(`property="og:url" content="${site}${path}"`), `Open Graph URL is wrong for ${path}`);
+}
 const jsonText = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
 assert(jsonText, "JSON-LD is missing");
 const data = JSON.parse(jsonText[1]);

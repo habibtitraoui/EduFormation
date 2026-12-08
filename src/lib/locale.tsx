@@ -10,6 +10,7 @@ import {
   type Direction,
   type Locale,
 } from "../content/types";
+import { currentRoute } from "./routes";
 
 const STORAGE_KEY = "eduformation-landing-locale";
 
@@ -47,7 +48,16 @@ export function LocaleProvider({ children, initialLocale }: { children: ReactNod
     const root = document.documentElement;
     root.lang = locale;
     root.dir = direction;
-    document.title = t.meta.title;
+    const pageTitle = {
+      overview: t.meta.title,
+      features: `${t.nav.product} | EduFormation | H2D.dev`,
+      how: `${t.how.title} | EduFormation | H2D.dev`,
+      pricing: `${t.nav.pricing} | EduFormation | H2D.dev`,
+      faq: `${t.nav.faq} | EduFormation | H2D.dev`,
+      contact: `${t.footer.contact} | EduFormation | H2D.dev`,
+      notFound: `${t.notFound.title} | EduFormation | H2D.dev`,
+    }[currentRoute()];
+    document.title = pageTitle;
 
     const description = document.querySelector("meta[name='description']");
     if (description !== null) {

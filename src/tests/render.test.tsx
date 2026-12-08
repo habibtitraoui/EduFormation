@@ -15,34 +15,52 @@ describe("static rendering", () => {
     expect(html).toContain('<main id="main"');
     expect(html).toContain("<header");
     expect(html).toContain("<footer");
-    const ids = ["hero", "capabilities", "structure", "features", "certificates", "live", "admin", "protection", "how", "faq", "contact"];
+    const ids = ["hero", "capabilities"];
     const positions = ids.map((id) => html.indexOf(`<section id="${id}"`));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
     expect(html).toContain("H2D.dev");
-    expect(html).toContain('href="#contact-form"');
+    expect(html).toContain('href="/contact#contact-form"');
+    const englishHome = renderToStaticMarkup(<App initialLocale="en" />);
+    expect(englishHome).toContain('href="/pricing"');
+    expect(englishHome).toContain("View pricing plans");
   });
 
   it("links to footer contacts without rendering the owner's email", () => {
-    expect(html).toContain('href="#footer-contact"');
-    expect(html).toContain('id="footer-contact"');
-    expect(html).not.toContain('href="mailto:');
-    expect(html).not.toContain(contact.email);
+    const contactHtml = renderToStaticMarkup(<App initialLocale="en" initialPath="/contact" />);
+    expect(contactHtml).toContain('href="#footer-contact"');
+    expect(contactHtml).toContain('id="footer-contact"');
+    expect(contactHtml).not.toContain('href="mailto:');
+    expect(contactHtml).not.toContain(contact.email);
   });
 
   it("renders formatted certificate specifications rather than template placeholders", () => {
-    const englishHtml = renderToStaticMarkup(<App initialLocale="en" />);
+    const englishHtml = renderToStaticMarkup(<App initialLocale="en" initialPath="/features" />);
     expect(englishHtml).toContain("3508 px PNG (300 DPI)");
     expect(englishHtml).toContain("297 × 210 mm");
     expect(englishHtml).not.toContain("{pixels}");
     expect(englishHtml).not.toContain("{dpi}");
   });
 
+  it("shows the three plans, starting prices, and custom-plan currencies", () => {
+    const englishHtml = renderToStaticMarkup(<App initialLocale="en" initialPath="/pricing" />);
+    expect(englishHtml).toContain("Starting at");
+    expect(englishHtml).toContain("180,000");
+    expect(englishHtml).toContain("250,000 DA");
+    expect(englishHtml).toContain("DZD");
+    expect(englishHtml).toContain("EUR");
+    expect(englishHtml).toContain("USD");
+    expect(englishHtml).toContain("Learner progress tracking");
+    expect(englishHtml).toContain("Live sessions in the browser");
+    expect(englishHtml).toContain('id="pricing"');
+  });
+
   it("renders eight native, mutually exclusive FAQ disclosures", () => {
-    expect(html.match(/<details\b/g)).toHaveLength(8);
-    expect(html.match(/<details[^>]* name="faq"/g)).toHaveLength(8);
-    expect(html.match(/<details[^>]* open=""/g)).toHaveLength(1);
-    expect(html).not.toContain('role="menu"');
+    const faqHtml = renderToStaticMarkup(<App initialLocale="en" initialPath="/faq" />);
+    expect(faqHtml.match(/<details\b/g)).toHaveLength(8);
+    expect(faqHtml.match(/<details[^>]* name="faq"/g)).toHaveLength(8);
+    expect(faqHtml.match(/<details[^>]* open=""/g)).toHaveLength(1);
+    expect(faqHtml).not.toContain('role="menu"');
   });
 });
 

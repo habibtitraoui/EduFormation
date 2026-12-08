@@ -1,6 +1,6 @@
-# EduFormation landing page
+# EduFormation marketing site
 
-A static brand landing page for H2D.dev and EduFormation. It presents the platform's features and invites academies and companies to request a demo of their own customized EduFormation platform. Each client receives a version tailored to its organization. This repository contains the landing page, not the client platforms, authentication, billing, or dashboards.
+A static marketing site for H2D.dev and EduFormation. Separate Overview, Features, How it works, Pricing, FAQ, and Contact pages keep the home page focused while presenting the platform and inviting organizations to request a demo. This repository contains the marketing site, not the client platforms, authentication, billing, or dashboards.
 
 ## Stack and local development
 
@@ -34,9 +34,9 @@ Arabic is the default language and the page sets `lang="ar"` and `dir="rtl"` bef
 
 ## Static output and deployment
 
-Deploy `dist/` after setting the canonical site origin. A small build plugin pre-renders this **one route** in Arabic, with inert English and French templates selected before paint. React hydrates the matching markup; with JavaScript disabled the Arabic page and its real links remain readable. This avoids waiting for the JavaScript bundle before displaying the page. The build also generates `robots.txt` and the single-URL `sitemap.xml` from `VITE_SITE_URL`; the files in `public/` are source templates, not deployment output. Serve HTML, CSS and JS with gzip or Brotli enabled.
+Deploy `dist/` after setting the canonical site origin. A build plugin pre-renders every page in Arabic, with inert English and French templates selected before paint. React hydrates the matching route and locale; with JavaScript disabled, each page and its real links remain readable. The build also generates `robots.txt` and a six-page `sitemap.xml` from `VITE_SITE_URL`; the files in `public/` are source templates, not deployment output. Serve HTML, CSS and JS with gzip or Brotli enabled.
 
-`vercel.json` supplies the SPA fallback, immutable asset caching, short HTML caching, and the requested security headers. Other static hosts need equivalent settings. The Open Graph image is generated from `scripts/og-card.html`; run `npm run og:generate` after installing Playwright's Chromium to regenerate it.
+`vercel.json` supplies explicit page rewrites, a fallback for unknown paths, immutable asset caching, short HTML caching, and the requested security headers. Other static hosts need equivalent settings. The Open Graph image is generated from `scripts/og-card.html`; run `npm run og:generate` after installing Playwright's Chromium to regenerate it.
 
 ## Verification
 
