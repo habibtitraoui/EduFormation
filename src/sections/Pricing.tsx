@@ -67,7 +67,7 @@ export function Pricing() {
             </button>
           ))}
         </div>
-        {currency !== "DZD" ? <p className="max-w-prose text-center text-meta text-muted">{t.pricing.approximateRatesNote}</p> : null}
+        {currency !== "DZD" && t.pricing.approximateRatesNote ? <p className="max-w-prose text-center text-meta text-muted">{t.pricing.approximateRatesNote}</p> : null}
       </div>
 
       <div className="mx-auto grid max-w-7xl items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
