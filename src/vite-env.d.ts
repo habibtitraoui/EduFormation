@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_CONTACT_EMAIL?: string;
   /** Optional form endpoint accepting a JSON POST with name, email, and message. */
   readonly VITE_CONTACT_ENDPOINT?: string;
+  /** WhatsApp destination with international country code; digits only. */
+  readonly VITE_WHATSAPP_NUMBER?: string;
 }
 
 interface ImportMeta {

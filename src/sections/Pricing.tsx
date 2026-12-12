@@ -1,9 +1,9 @@
 import { ArrowUpRight, Check } from "lucide-react";
 import { useState } from "react";
 
-import { ButtonLink, SectionShell } from "../components/ui";
+import { SectionShell } from "../components/ui";
+import { WhatsAppLink } from "../components/WhatsAppLink";
 import { useLocale } from "../lib/locale";
-import { PAGE_PATHS } from "../lib/routes";
 
 type Currency = "DZD" | "EUR" | "USD";
 
@@ -96,15 +96,15 @@ export function Pricing() {
                 </li>
               ))}
             </ul>
-            <ButtonLink
-              href={`${PAGE_PATHS.contact}#contact-form`}
-              variant={plan.featured ? "primary" : "secondary"}
-              size="md"
-              className="mt-8 w-full"
+            <WhatsAppLink
+              message={`${t.pricing.choosePlan}: ${plan.name}`}
+              eventName="pricing_whatsapp_click"
+              fallbackHref="/contact#contact-form"
+              className={`mt-8 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-4 py-2 text-label font-semibold transition hover:-translate-y-0.5 ${plan.featured ? "border-accent bg-accent text-white" : "border-line bg-panel text-fg hover:border-accent"}`}
             >
               {t.pricing.choosePlan}
               <ArrowUpRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
-            </ButtonLink>
+            </WhatsAppLink>
           </article>
         ))}
       </div>
