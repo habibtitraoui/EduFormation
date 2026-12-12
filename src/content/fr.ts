@@ -8,7 +8,7 @@ export const fr = {
   meta: {
     title: "EduFormation — Votre plateforme de formation | H2D.dev",
     description:
-      "Obtenez votre plateforme EduFormation personnalisée pour votre académie ou entreprise, avec votre marque, des cours, des sessions en direct, un suivi et des certificats.",
+      "Une plateforme de formation dédiée et déployée indépendamment, personnalisée à votre marque, avec cours, vidéos protégées, suivi, sessions en direct et certificats. Achat logiciel unique ; l’infrastructure est définie séparément.",
   },
 
   nav: {
@@ -31,7 +31,7 @@ export const fr = {
     eyebrow: "H2D.dev · Formation et développement",
     title: "Votre plateforme de formation,",
     highlight: "conçue pour votre organisation.",
-    body: "Nous créons pour chaque académie ou entreprise sa propre plateforme EduFormation personnalisée, adaptée à sa marque et à ses besoins : cours, sessions en direct, suivi des apprenants et certificats.",
+    body: "Chaque client dispose de sa plateforme EduFormation dédiée, déployée indépendamment et adaptée à sa marque et à ses besoins. L’achat logiciel unique couvre la personnalisation et le déploiement convenus. Cours, vidéos protégées, progression, notes horodatées, sessions en direct et certificats sont réunis dans un même environnement.",
     ctaPrimary: "Demander une démonstration",
     ctaExplore: "Explorer la plateforme",
     ctaPlans: "Voir les formules",
