@@ -10,7 +10,7 @@ export const en = {
   meta: {
     title: "EduFormation — Your own branded training platform | H2D.dev",
     description:
-      "Your own EduFormation platform, customized with your brand, courses, live sessions, learner tracking, and certificates.",
+      "Your branded learning platform, independently deployed with courses, protected video, live sessions, progress and certificates. One-time software purchase.",
   },
 
   nav: {
@@ -33,7 +33,7 @@ export const en = {
     eyebrow: "H2D.dev · Learning and development",
     title: "Your own training platform,",
     highlight: "built for your organization.",
-    body: "We build each academy or company its own customized EduFormation platform, tailored to its brand and training needs, with courses, live sessions, learner progress, and certificates.",
+    body: "Every client gets a dedicated, independently deployed EduFormation platform customized around their brand and training needs. A one-time software purchase covers the agreed customization and deployment, bringing courses, protected video, progress, timestamped notes, live sessions, and certificates into one learning environment.",
     ctaPrimary: "Request a demo",
     ctaExplore: "Explore the platform",
     ctaPlans: "View pricing plans",

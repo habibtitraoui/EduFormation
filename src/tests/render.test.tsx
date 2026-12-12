@@ -24,6 +24,8 @@ describe("static rendering", () => {
     const englishHome = renderToStaticMarkup(<App initialLocale="en" />);
     expect(englishHome).toContain('href="/pricing"');
     expect(englishHome).toContain("View pricing plans");
+    expect(englishHome).toContain("one-time software purchase");
+    expect(englishHome).toContain("dedicated, independently deployed EduFormation platform");
   });
 
   it("links to footer contacts without rendering the owner's email", () => {
