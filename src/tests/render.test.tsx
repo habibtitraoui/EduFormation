@@ -42,16 +42,19 @@ describe("static rendering", () => {
     expect(englishHtml).not.toContain("{dpi}");
   });
 
-  it("shows the three plans, starting prices, and custom-plan currencies", () => {
+  it("shows the four pricing tiers, prices, and supported currencies", () => {
     const englishHtml = renderToStaticMarkup(<App initialLocale="en" initialPath="/pricing" />);
     expect(englishHtml).toContain("Starting at");
-    expect(englishHtml).toContain("180,000");
-    expect(englishHtml).toContain("250,000 DA");
+    expect(englishHtml).toContain("220,000 DA");
+    expect(englishHtml).toContain("350,000 DA");
+    expect(englishHtml).toContain("500,000 DA");
+    expect(englishHtml).toContain("700,000 DA");
+    expect(englishHtml).toContain("Enterprise");
     expect(englishHtml).toContain("DZD");
     expect(englishHtml).toContain("EUR");
     expect(englishHtml).toContain("USD");
-    expect(englishHtml).toContain("Learner progress tracking");
-    expect(englishHtml).toContain("Live sessions in the browser");
+    expect(englishHtml).toContain("Basic progress tracking and dashboard");
+    expect(englishHtml).toContain("Live learning events and live chat");
     expect(englishHtml).toContain('id="pricing"');
   });
 

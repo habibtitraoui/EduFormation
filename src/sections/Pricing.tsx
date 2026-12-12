@@ -2,7 +2,6 @@ import { ArrowUpRight, Check } from "lucide-react";
 import { useState } from "react";
 
 import { ButtonLink, SectionShell } from "../components/ui";
-import { fillTemplate } from "../lib/format";
 import { useLocale } from "../lib/locale";
 import { PAGE_PATHS } from "../lib/routes";
 
@@ -41,33 +40,10 @@ export function Pricing() {
   }
 
   const plans = [
-    {
-      name: t.pricing.basic,
-      description: t.pricing.basicDescription,
-      features: t.pricing.basicFeatures,
-      amountInDzd: 180_000,
-      startingAt: true,
-      featured: false,
-      custom: false,
-    },
-    {
-      name: t.pricing.full,
-      description: t.pricing.fullDescription,
-      features: t.pricing.fullFeatures,
-      amountInDzd: 250_000,
-      startingAt: false,
-      featured: true,
-      custom: false,
-    },
-    {
-      name: t.pricing.custom,
-      description: t.pricing.customDescription,
-      features: t.pricing.customFeatures,
-      amountInDzd: null,
-      startingAt: false,
-      featured: false,
-      custom: true,
-    },
+    { name: t.pricing.starter, description: t.pricing.starterDescription, features: t.pricing.starterFeatures, amountInDzd: 220_000, featured: false },
+    { name: t.pricing.professional, description: t.pricing.professionalDescription, features: t.pricing.professionalFeatures, amountInDzd: 350_000, featured: true },
+    { name: t.pricing.business, description: t.pricing.businessDescription, features: t.pricing.businessFeatures, amountInDzd: 500_000, featured: false },
+    { name: t.pricing.enterprise, description: t.pricing.enterpriseDescription, features: t.pricing.enterpriseFeatures, amountInDzd: 700_000, featured: false },
   ];
 
   return (
@@ -91,10 +67,10 @@ export function Pricing() {
             </button>
           ))}
         </div>
-        {currency !== "DZD" ? <p className="max-w-prose text-center text-meta text-muted">{t.pricing.approximateRatesNote}</p> : null}
+        {currency !== "DZD" && locale !== "ar" ? <p className="max-w-prose text-center text-meta text-muted">{t.pricing.approximateRatesNote}</p> : null}
       </div>
 
-      <div className="mx-auto grid max-w-6xl items-stretch gap-5 md:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {plans.map((plan) => (
           <article
             key={plan.name}
@@ -107,20 +83,11 @@ export function Pricing() {
             <h3 className="display-type text-title">{plan.name}</h3>
             <p className="mt-2 min-h-12 text-body-sm text-muted">{plan.description}</p>
             <p className="mt-7 min-h-14 text-[clamp(1.35rem,2.5vw,1.8rem)] font-semibold leading-tight text-fg">
-              {plan.amountInDzd === null ? (
-                <>{t.pricing.customPrice}</>
-              ) : (
-                <>
-                  {plan.startingAt ? <span className="text-label font-medium text-muted">{t.pricing.startingAt} </span> : null}
-                  <bdi>{formatPrice(plan.amountInDzd)}</bdi>
-                </>
-              )}
+              <>
+                {plan.amountInDzd === 700_000 ? <span className="text-label font-medium text-muted">{t.pricing.startingAt} </span> : null}
+                <bdi>{formatPrice(plan.amountInDzd)}</bdi>{plan.amountInDzd === 700_000 ? "+" : null}
+              </>
             </p>
-            {plan.custom ? (
-              <p className="mt-1 text-body-sm text-muted">
-                {fillTemplate(t.pricing.customQuoteCurrency, { currency })}
-              </p>
-            ) : null}
             <ul className="mt-5 grid gap-3 text-body-sm text-fg" role="list">
               {plan.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-2.5">
@@ -141,6 +108,7 @@ export function Pricing() {
           </article>
         ))}
       </div>
+      <p className="mx-auto mt-8 max-w-4xl text-center text-meta text-muted">{t.pricing.pricingCaveat}</p>
     </SectionShell>
   );
 }
