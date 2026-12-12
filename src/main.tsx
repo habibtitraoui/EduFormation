@@ -5,6 +5,7 @@ import App from "./App";
 import { isLocale } from "./content/types";
 import { currentRoute } from "./lib/routes";
 import "./styles/tokens.css";
+import "./styles/premium.css";
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("Missing #root element.");

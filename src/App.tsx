@@ -20,6 +20,8 @@ import { LiveSessions } from "./sections/LiveSessions";
 import { Protection } from "./sections/Protection";
 import { Pricing } from "./sections/Pricing";
 import { Structure } from "./sections/Structure";
+import { AudienceSection, OwnershipSection, ProblemSection, TransformationSection } from "./sections/ConversionSections";
+import { MobileWhatsAppCta } from "./components/MobileWhatsAppCta";
 
 function Page({ initialPath }: { initialPath?: string }) {
   const { t } = useLocale();
@@ -47,7 +49,7 @@ function Page({ initialPath }: { initialPath?: string }) {
   let pageContent;
   switch (route) {
     case "overview":
-      pageContent = <><Hero /><CapabilityStrip /></>;
+      pageContent = <><Hero /><ProblemSection /><TransformationSection /><CapabilityStrip /><FeatureGrid /><HowItWorks /><AudienceSection /><OwnershipSection /><Pricing /><Faq /><FinalCta /></>;
       break;
     case "features":
       pageContent = <><Structure /><FeatureGrid /><Certificates /><LiveSessions /><Administration /><Protection /></>;
@@ -88,6 +90,7 @@ function Page({ initialPath }: { initialPath?: string }) {
         {pageContent}
       </main>
       <SiteFooter />
+      <MobileWhatsAppCta />
     </>
   );
 }
