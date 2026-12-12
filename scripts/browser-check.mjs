@@ -333,7 +333,7 @@ try {
   assert.equal(await noJsPage.locator("html").getAttribute("dir"), "rtl");
   assert.equal(await noJsPage.locator("main h1").count(), 1);
   assert.match(await noJsPage.locator("main").innerText(), /نسخة مخصصة من EduFormation/);
-  assert.equal(await noJsPage.locator("main section").count(), 2, "The overview remains short without JavaScript");
+  assert((await noJsPage.locator("main section").count()) >= 10, "The complete conversion-focused overview is available without JavaScript");
   assert.equal(await noJsPage.locator(".js-only:visible").count(), 0, "Inert JavaScript controls are hidden without JavaScript");
   await noJsPage.goto(new URL("/features/", baseUrl).toString(), { waitUntil: "load" });
   assert.equal(await noJsPage.locator("#certificates").isVisible(), true, "Feature pages have useful static content");

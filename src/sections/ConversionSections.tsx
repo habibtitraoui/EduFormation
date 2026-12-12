@@ -23,5 +23,5 @@ export function AudienceSection() {
 }
 export function OwnershipSection() {
  const { locale }=useLocale(); const c=copy[locale]; const cta={ar:"اسأل عن منصتك على واتساب",en:"Discuss your platform on WhatsApp",fr:"Parlons de votre plateforme sur WhatsApp"}[locale];
- return <SectionShell id="ownership" title={c.own} description={c.ownBody} className="ownership-section"><Sparkles className="ownership-icon size-8" aria-hidden="true"/><WhatsAppLink message={cta} eventName="ownership_whatsapp_click" className="ownership-link">{cta}</WhatsAppLink></SectionShell>;
+ return <SectionShell id="ownership" title={c.own} description={c.ownBody} className="ownership-section"><Sparkles className="ownership-icon size-8" aria-hidden="true"/><WhatsAppLink message={cta} eventName="ownership_whatsapp_click" fallbackHref="/contact#contact-form" className="ownership-link">{cta}</WhatsAppLink></SectionShell>;
 }

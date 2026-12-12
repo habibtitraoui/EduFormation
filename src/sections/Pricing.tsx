@@ -99,6 +99,7 @@ export function Pricing() {
             <WhatsAppLink
               message={`${t.pricing.choosePlan}: ${plan.name}`}
               eventName="pricing_whatsapp_click"
+              fallbackHref="/contact#contact-form"
               className={`mt-8 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-4 py-2 text-label font-semibold transition hover:-translate-y-0.5 ${plan.featured ? "border-accent bg-accent text-white" : "border-line bg-panel text-fg hover:border-accent"}`}
             >
               {t.pricing.choosePlan}

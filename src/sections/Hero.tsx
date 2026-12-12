@@ -41,7 +41,7 @@ export function Hero() {
           ))}
         </ul>
         <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
-          <WhatsAppLink message={`${hero.ctaPrimary} — ${hero.meta}`} eventName="hero_whatsapp_click" className="primary-action inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-6 py-3 text-label font-semibold text-white shadow-feature transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <WhatsAppLink message={`${hero.ctaPrimary} — ${hero.meta}`} eventName="hero_whatsapp_click" fallbackHref={`${PAGE_PATHS.contact}#contact-form`} className="primary-action inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-6 py-3 text-label font-semibold text-white shadow-feature transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
             <CalendarDays className="size-4 shrink-0" aria-hidden="true" />{hero.ctaPrimary}
           </WhatsAppLink>
           <ButtonLink href={PAGE_PATHS.features} variant="secondary" size="lg">
